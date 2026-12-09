@@ -44,6 +44,11 @@ Optional:
             - reopen_closed_incidents (optional)
     - sentinel_entity_mapping (block):
         - column_name (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -96,6 +101,12 @@ EOT
     sentinel_entity_mapping = optional(list(object({
       column_name = string
     })))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([

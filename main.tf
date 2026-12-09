@@ -73,5 +73,15 @@ resource "azurerm_sentinel_alert_rule_nrt" "sentinel_alert_rule_nrts" {
       column_name = sentinel_entity_mapping.value.column_name
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
