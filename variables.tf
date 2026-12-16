@@ -143,6 +143,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.sentinel_alert_rule_nrts : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.log_analytics_workspace_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.sentinel_alert_rule_nrts : (
         length(v.display_name) > 0
       )
     ])
@@ -170,7 +178,7 @@ EOT
         contains(["AlertPerResult", "SingleAlert"], v.event_grouping.aggregation_method)
       )
     ])
-    error_message = "must be one of: AlertPerResult, SingleAlert"
+    error_message = "must be one of: \"AlertPerResult\", \"SingleAlert\""
   }
   validation {
     condition = alltrue([
@@ -178,7 +186,7 @@ EOT
         v.tactics == null || (alltrue([for x in v.tactics : contains(["Collection", "CommandAndControl", "CredentialAccess", "DefenseEvasion", "Discovery", "Execution", "Exfiltration", "Impact", "ImpairProcessControl", "InhibitResponseFunction", "InitialAccess", "LateralMovement", "Persistence", "PreAttack", "PrivilegeEscalation", "Reconnaissance", "ResourceDevelopment"], x)]))
       )
     ])
-    error_message = "must be one of: Collection, CommandAndControl, CredentialAccess, DefenseEvasion, Discovery, Execution, Exfiltration, Impact, ImpairProcessControl, InhibitResponseFunction, InitialAccess, LateralMovement, Persistence, PreAttack, PrivilegeEscalation, Reconnaissance, ResourceDevelopment"
+    error_message = "must be one of: \"Collection\", \"CommandAndControl\", \"CredentialAccess\", \"DefenseEvasion\", \"Discovery\", \"Execution\", \"Exfiltration\", \"Impact\", \"ImpairProcessControl\", \"InhibitResponseFunction\", \"InitialAccess\", \"LateralMovement\", \"Persistence\", \"PreAttack\", \"PrivilegeEscalation\", \"Reconnaissance\", \"ResourceDevelopment\""
   }
   validation {
     condition = alltrue([
@@ -194,7 +202,7 @@ EOT
         v.incident == null || (v.incident.grouping.entity_matching_method == null || (contains(["AllEntities", "AnyAlert", "Selected"], v.incident.grouping.entity_matching_method)))
       )
     ])
-    error_message = "must be one of: AllEntities, AnyAlert, Selected"
+    error_message = "must be one of: \"AllEntities\", \"AnyAlert\", \"Selected\""
   }
   validation {
     condition = alltrue([
@@ -202,7 +210,7 @@ EOT
         v.incident == null || (v.incident.grouping.by_entities == null || (alltrue([for x in v.incident.grouping.by_entities : contains(["Account", "AzureResource", "CloudApplication", "DNS", "File", "FileHash", "Host", "IP", "MailCluster", "MailMessage", "Mailbox", "Malware", "Process", "RegistryKey", "RegistryValue", "SecurityGroup", "SubmissionMail", "URL"], x)])))
       )
     ])
-    error_message = "must be one of: Account, AzureResource, CloudApplication, DNS, File, FileHash, Host, IP, MailCluster, MailMessage, Mailbox, Malware, Process, RegistryKey, RegistryValue, SecurityGroup, SubmissionMail, URL"
+    error_message = "must be one of: \"Account\", \"AzureResource\", \"CloudApplication\", \"DNS\", \"File\", \"FileHash\", \"Host\", \"IP\", \"MailCluster\", \"MailMessage\", \"Mailbox\", \"Malware\", \"Process\", \"RegistryKey\", \"RegistryValue\", \"SecurityGroup\", \"SubmissionMail\", \"URL\""
   }
   validation {
     condition = alltrue([
@@ -210,7 +218,7 @@ EOT
         v.incident == null || (v.incident.grouping.by_alert_details == null || (alltrue([for x in v.incident.grouping.by_alert_details : contains(["DisplayName", "Severity"], x)])))
       )
     ])
-    error_message = "must be one of: DisplayName, Severity"
+    error_message = "must be one of: \"DisplayName\", \"Severity\""
   }
   validation {
     condition = alltrue([
@@ -226,7 +234,7 @@ EOT
         contains(["High", "Informational", "Low", "Medium"], v.severity)
       )
     ])
-    error_message = "must be one of: High, Informational, Low, Medium"
+    error_message = "must be one of: \"High\", \"Informational\", \"Low\", \"Medium\""
   }
   validation {
     condition = alltrue([
@@ -274,7 +282,7 @@ EOT
         v.alert_details_override == null || alltrue([for item in v.alert_details_override : (item.dynamic_property == null || alltrue([for item in item.dynamic_property : (contains(["AlertLink", "ConfidenceLevel", "ConfidenceScore", "ExtendedLinks", "ProductComponentName", "ProductName", "ProviderName", "RemediationSteps", "SubTechniques", "Techniques"], item.name))]))])
       )
     ])
-    error_message = "must be one of: AlertLink, ConfidenceLevel, ConfidenceScore, ExtendedLinks, ProductComponentName, ProductName, ProviderName, RemediationSteps, SubTechniques, Techniques"
+    error_message = "must be one of: \"AlertLink\", \"ConfidenceLevel\", \"ConfidenceScore\", \"ExtendedLinks\", \"ProductComponentName\", \"ProductName\", \"ProviderName\", \"RemediationSteps\", \"SubTechniques\", \"Techniques\""
   }
   validation {
     condition = alltrue([
@@ -298,7 +306,7 @@ EOT
         v.entity_mapping == null || alltrue([for item in v.entity_mapping : (contains(["Account", "AzureResource", "CloudApplication", "DNS", "File", "FileHash", "Host", "IP", "MailCluster", "MailMessage", "Mailbox", "Malware", "Process", "RegistryKey", "RegistryValue", "SecurityGroup", "SubmissionMail", "URL"], item.entity_type))])
       )
     ])
-    error_message = "must be one of: Account, AzureResource, CloudApplication, DNS, File, FileHash, Host, IP, MailCluster, MailMessage, Mailbox, Malware, Process, RegistryKey, RegistryValue, SecurityGroup, SubmissionMail, URL"
+    error_message = "must be one of: \"Account\", \"AzureResource\", \"CloudApplication\", \"DNS\", \"File\", \"FileHash\", \"Host\", \"IP\", \"MailCluster\", \"MailMessage\", \"Mailbox\", \"Malware\", \"Process\", \"RegistryKey\", \"RegistryValue\", \"SecurityGroup\", \"SubmissionMail\", \"URL\""
   }
   validation {
     condition = alltrue([
@@ -324,6 +332,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
